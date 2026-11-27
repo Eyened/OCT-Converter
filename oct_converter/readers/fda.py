@@ -633,9 +633,9 @@ class FDA(object):
             try:
                 chunk_info_header = dict(parser.parse(raw))
             except StreamError:
-                # A few structs (ALIGN_INFO, PATIENTEXT_INFO) declare more
-                # bytes than the chunk length and historically parsed by
-                # reading into the following chunk.
+                # ALIGN_INFO's trailing fields can extend past the chunk
+                # length and historically parsed by reading into the
+                # following chunk.
                 f.seek(start)
                 chunk_info_header = dict(parser.parse(f.read()))
             chunks_info = dict()

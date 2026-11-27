@@ -349,4 +349,10 @@ thumbnail_header = Struct(
     # "img" / Int8un[this.size]
 )
 
-patientext_info_header = Struct("unknown" / Int8un[128])
+# Chunk length on disk is 64, not 128: two 32-byte NUL-padded ASCII strings.
+# Declaring 128 bytes made the parser read past the chunk, which fails when
+# @PATIENTEXT_INFO is the last chunk in the file.
+patientext_info_header = Struct(
+    "race" / PaddedString(32, "ascii"),
+    "ethnicity" / PaddedString(32, "ascii"),
+)
