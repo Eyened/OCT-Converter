@@ -18,9 +18,14 @@ from oct_converter.readers.scan_geometry import topcon_scan_pattern
 
 
 def _model_name(value) -> str:
+    """Fixed-width FDA string, stored as a C string.
+
+    Bytes after the first NUL are leftover padding. Base Triton writes
+    ``Triton\\x00000``; deleting every NUL would keep those ``000`` bytes.
+    """
     if not isinstance(value, str):
         return ""
-    return value.replace("\x00", "").strip()
+    return value.split("\x00", 1)[0].strip()
 
 
 def _normalize_model_key(value: str) -> str:

@@ -267,6 +267,29 @@ def test_specific_character_set_is_utf8():
     assert ds.SpecificCharacterSet == "ISO_IR 192"
 
 
+def test_base_triton_model_name_stops_at_embedded_null():
+    """HW_INFO stores a C string: bytes after the first NUL are not the name."""
+    from oct_converter.dicom.fda_meta import fda_manu_meta
+
+    meta = {
+        "hw_info_03": {
+            "model_name": "Triton\x00000",
+            "serial_number": "980213",
+        }
+    }
+    manu = fda_manu_meta(meta, {})
+    assert manu.manufacturer_model == "Triton"
+    assert manu.device_serial == "980213"
+
+
+def test_triton_plus_model_name_keeps_the_full_string():
+    from oct_converter.dicom.fda_meta import fda_manu_meta
+
+    meta = {"hw_info_03": {"model_name": "Triton plus", "serial_number": "980213"}}
+    manu = fda_manu_meta(meta, {})
+    assert manu.manufacturer_model == "Triton plus"
+
+
 def test_unrecognised_mode_omits_scan_pattern_code(tmp_path: Path):
     from oct_converter.dicom.dicom import write_opt_dicom
 
